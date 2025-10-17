@@ -1,0 +1,191 @@
+Bag Abstraction - Simple Explanation
+
+What is Abstraction?
+Abstraction is like making a template for similar things.
+
+Real Life Example:
+All bags have some things in common:
+- They have a brand (Nike, Adidas)
+- They have a color (red, blue, black)
+- They have a price (PHP50, PHP100)
+- You can carry them
+
+But different bags are used for different things.
+
+School Bag vs Travel Bag
+
+School Bag
+- Has compartments (pockets for books, pens, lunch)
+- Used for school
+- Smaller size
+- Example: 3 compartments for books, pens, and snacks
+
+Travel Bag
+- Has capacity (how much stuff it can hold in liters)
+- Used for trips
+- Bigger size
+- Example: 65 liters can hold clothes for a week
+
+Bag Abstraction - Code Explanation
+
+Base Class (Bag.cs):
+- Defines common properties all bags share:
+  * brand (string)
+  * color (string) 
+  * price (double)
+- Contains:
+  * Constructor to initialize properties
+  * Abstract methods (must be implemented by child classes):
+    - displayDetails()
+    - calculateDiscount()
+  * Concrete method carry() (shared by all bags)
+
+SchoolBag Class:
+- Inherits from Bag
+- Adds specific property:
+  * numberOfCompartments (int)
+- Implements abstract methods:
+  * displayDetails() - shows bag info + compartments
+  * calculateDiscount() - standard percentage discount
+
+TravelBag Class:  
+- Inherits from Bag
+- Adds specific property:
+  * capacity (double) in liters
+- Implements abstract methods differently:
+  * displayDetails() - shows bag info + capacity
+  * calculateDiscount() - percentage discount + extra PHP10 off for large bags (>50L)
+
+Program.cs:
+- Creates instances of both bag types
+- Demonstrates:
+  * Polymorphism - same method calls, different behavior
+  * Inheritance - shared properties/methods
+  * Abstraction - using base class interface
+
+Detailed Code Explanation:
+
+1. Base Class (Bag.cs)
+=======================
+public abstract class bag
+{
+    // Common properties for all bags
+    public string brand { get; set; }
+    public string color { get; set; }
+    public double price { get; set; }
+
+    // Constructor - sets initial values
+    public bag(string brand, string color, double price)
+    {
+        this.brand = brand;
+        this.color = color;
+        this.price = price;
+    }
+
+    // Abstract methods - must be implemented by children
+    public abstract void displayDetails();
+    public abstract double calculateDiscount(double percent);
+
+    // Shared functionality
+    public void carry()
+    {
+        Console.WriteLine($"Carrying the {color} {brand} bag");
+    }
+}
+
+Key Points:
+- Defines common properties and behaviors
+- Cannot create instances directly (abstract)
+- Children must implement abstract methods
+
+2. SchoolBag Class
+=================
+public class schoolBag : bag
+{
+    public int numberOfCompartments { get; set; }
+
+    // Calls base constructor first
+    public schoolBag(string brand, string color, double price, int compartments) 
+        : base(brand, color, price)
+    {
+        this.numberOfCompartments = compartments;
+    }
+
+    // Shows school-specific details
+    public override void displayDetails()
+    {
+        Console.WriteLine($"Compartments: {numberOfCompartments}");
+    }
+
+    // Standard discount calculation
+    public override double calculateDiscount(double percent)
+    {
+        return price - (price * (percent / 100));
+    }
+}
+
+Key Points:
+- Adds compartments property
+- Implements required methods
+- Inherits all base properties/methods
+
+3. TravelBag Class
+=================
+public class travelBag : bag
+{
+    public double capacity { get; set; }
+
+    public travelBag(string brand, string color, double price, double capacity) 
+        : base(brand, color, price)
+    {
+        this.capacity = capacity;
+    }
+
+    // Shows capacity details
+    public override void displayDetails()
+    {
+        Console.WriteLine($"Capacity: {capacity} liters");
+    }
+
+    // Special discount for large bags
+    public override double calculateDiscount(double percent)
+    {
+        double discount = price * (percent / 100);
+        double extra = capacity > 50 ? 10 : 0;
+        return price - discount - extra;
+    }
+}
+
+Key Points:
+- Adds capacity property
+- Different discount calculation
+- Extra PHP10 off for large bags (>50L)
+
+4. Main Program (Program.cs)
+===========================
+class Program
+{
+    static void Main(string[] args)
+    {
+        // Create instances
+        schoolBag mySchoolBag = new schoolBag("Nike", "Blue", 45.99, 3);
+        travelBag myTravelBag = new travelBag("Samsonite", "Black", 120.50, 65);
+
+        // Polymorphism in action
+        mySchoolBag.displayDetails();
+        myTravelBag.displayDetails();
+
+        // Different discount calculations
+        double schoolDiscount = mySchoolBag.calculateDiscount(15);
+        double travelDiscount = myTravelBag.calculateDiscount(15);
+
+        // Shared functionality
+        mySchoolBag.carry();
+        myTravelBag.carry();
+    }
+}
+
+Key Points:
+- Demonstrates all OOP concepts
+- Same methods behave differently
+- Shows inheritance hierarchy
